@@ -6,7 +6,7 @@
   var SPEED = 52;        // pixels par seconde
   var HOVER_SPEED = 0.2; // au survol, la galerie ralentit à 20 % de sa vitesse (sans s'arrêter)
   var EASE = 2.5;        // rapidité du ralentissement / de la reprise
-  var SLIDE_DELAY = 1600; // temps entre deux images dans une case survolée
+  var SLIDE_DELAY = 1200; // temps entre deux images dans une case survolée (avant : 1600)
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Certains navigateurs (dont l'aperçu de VS Code) ne lisent pas le .mp4 : on prend alors la version .webm.
