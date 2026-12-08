@@ -583,6 +583,43 @@ html[data-theme="light"] .home-offer-copy > p { color: #494740; }
 .studio-approach--text .studio-approach-copy > .studio-eyebrow, .studio-approach--text .studio-approach-copy > h2 { grid-column: 1 / -1; }
 }
 
-/* Paragraphes du site en justifié (césure française pour éviter les grands blancs).
+/* Paragraphes du site en justifié, sans aucun mot coupé sur deux lignes.
    Spécificité nulle : tout texte explicitement centré ou aligné garde son alignement. */
-:where(main) :where(p):not(:where(.hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+:where(main) :where(p):not(:where(.hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; }
+
+/* Témoignages : note en étoiles au-dessus du texte */
+.studio-quote-stars { margin: 0 0 14px; font-size: 1.15rem; line-height: 1; }
+.studio-quote-stars > span { display: inline-flex; gap: 5px; }
+/* Chaque étoile = une case vide (contour doré) + un remplissage doré qui la couvre de gauche à droite, l'une après l'autre */
+.studio-quote-stars .star { position: relative; display: inline-block; color: transparent; -webkit-text-stroke: 1px rgba(216, 178, 90, 0.8); transition: transform 300ms ease; transition-delay: calc(var(--s) * 120ms + 120ms); }
+.studio-quote-stars .star-fill { position: absolute; inset: 0; color: #d8b25a; -webkit-text-stroke: 0; clip-path: inset(0 100% 0 0); transition: clip-path 340ms ease-out; transition-delay: calc(var(--s) * 120ms); }
+.studio-quote-stars.is-filled .star-fill { clip-path: inset(0 0 0 0); }
+.studio-quote-stars.is-filled .star { animation: star-pop 360ms ease-out both; animation-delay: calc(var(--s) * 120ms + 220ms); }
+.studio-quote-stars:not(.is-filled) .star-fill { transition-duration: 200ms; transition-delay: 0ms; }
+.studio-quote-stars.is-reset .star-fill { transition: none; }
+@keyframes star-pop { 50% { transform: scale(1.3); } }
+@media (prefers-reduced-motion: reduce) {
+.studio-quote-stars .star-fill { transition: none; }
+.studio-quote-stars.is-filled .star { animation: none; }
+}
+
+/* Témoignages : encadré à la taille du plus long témoignage, texte un peu plus petit */
+.studio-quote-stage { display: grid; }
+.studio-quote-stage > * { grid-area: 1 / 1; min-width: 0; }
+.studio-quote-sizer { visibility: hidden; pointer-events: none; }
+.studio-testimonials .studio-quote p { font-size: clamp(1rem, 1.45vw, 1.3rem); }
+
+/* Témoignages : les photos sont posées en cercle et tournent ; celle du témoignage affiché vient à côté du texte
+   (à droite sur ordinateur, en bas sur téléphone). --i = place de la photo, --ring = tour en cours (redesign.js). */
+.studio-testimonials .studio-people { position: relative; display: block; min-height: 350px; --n: 3; --R: clamp(105px, 10vw, 130px); --base: 0deg; --cx: calc(100% - var(--R) - 80px); --cy: 50%; }
+.studio-testimonials .studio-people .studio-person { --a: calc((var(--i, 0) - var(--ring, 0)) * 360deg / var(--n) + var(--base)); position: absolute; left: var(--cx); top: var(--cy); width: auto; margin: 0; animation: none; transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--R)) rotate(calc(-1 * var(--a))); transition: transform 1100ms cubic-bezier(.65, 0, .35, 1); }
+.studio-testimonials .studio-people .studio-person img { width: 84px; height: 84px; }
+.studio-testimonials .studio-people .studio-person.is-selected img { width: 148px; height: 148px; }
+@media (max-width: 800px) {
+.studio-testimonials .studio-people { display: block; min-height: 280px; --R: 96px; --base: 90deg; --cx: 50%; --cy: calc(100% - var(--R) - 76px); }
+.studio-testimonials .studio-people .studio-person img { width: 64px; height: 64px; }
+.studio-testimonials .studio-people .studio-person.is-selected img { width: 120px; height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+.studio-testimonials .studio-people .studio-person { transition: none; }
+}

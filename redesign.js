@@ -1,15 +1,15 @@
 const quotes = [
   {
-    text: "Votre retour d’expérience apparaîtra ici.",
-    author: "Témoignage client à ajouter"
+    text: "Alex est une personne très agréable et professionnelle. Il sait s’adapter et est aussi force de propositions. Je recommande fortement. On peut lui faire totalement confiance.",
+    author: "Marion Neira"
   },
   {
-    text: "Quelques mots sur votre collaboration pourront être partagés sur cette page.",
-    author: "Témoignage client à ajouter"
+    text: "Toujours au top ! Il a travaillé pour nous sur de nombreuses prestations (Bodéga Tour, FL Organisation), ça s’est super bien passé, Alex est à l’écoute et très professionnel dans sa démarche. De plus, il conjugue tout ça avec un vrai talent artistique dans son domaine. À recommander sans hésitation.",
+    author: "Martin Deurre"
   },
   {
-    text: "Cette section accueillera bientôt les avis des personnes accompagnées.",
-    author: "Témoignage client à ajouter"
+    text: "Talentueux mais surtout très à l’écoute et très appliqué dans son taff ✨ que demander de plus !!",
+    author: "Margane Layzelle"
   }
 ];
 
@@ -25,7 +25,18 @@ let cycleTimer = 0;
 let cycleStarted = false;
 let current = Math.max([...quoteButtons].findIndex((b) => b.classList.contains("is-selected")), 0);
 
+// Les photos tournent en cercle : celle du témoignage affiché vient se placer à côté du texte.
+const peopleRing = document.querySelector(".studio-testimonials .studio-people");
+let ringTurn = current;
+if (peopleRing) {
+  peopleRing.style.setProperty("--n", String(quoteButtons.length || 1));
+  peopleRing.style.setProperty("--ring", String(ringTurn));
+}
+
 function selectPerson(index) {
+  const n = quoteButtons.length || 1;
+  ringTurn += (index - current + n) % n;
+  peopleRing?.style.setProperty("--ring", String(ringTurn));
   current = index;
   quoteButtons.forEach((item, i) => {
     item.classList.toggle("is-selected", i === index);
@@ -33,12 +44,47 @@ function selectPerson(index) {
   });
 }
 
+// Version anglaise : texte traduit et guillemets anglais
+function quoteFull(quote) {
+  const i18n = window.siteI18n;
+  return i18n?.lang() === "en" ? `“${i18n.t(quote.text)}”` : `« ${quote.text} »`;
+}
+
+// Encadré à taille fixe : tous les témoignages sont posés, invisibles, au même endroit ;
+// l'encadré prend la taille du plus long et ne grandit plus pendant la frappe.
+const quoteStage = document.querySelector(".studio-quote-stage");
+const quoteStars = document.querySelector(".studio-quote-live .studio-quote-stars");
+if (quoteStage && quoteText) {
+  const i18n = window.siteI18n;
+  quotes.forEach((quote) => {
+    const sizer = document.createElement("div");
+    sizer.className = "studio-quote-sizer";
+    sizer.setAttribute("aria-hidden", "true");
+    if (quoteStars) sizer.appendChild(quoteStars.cloneNode(true));
+    const text = document.createElement("p");
+    text.textContent = quoteFull(quote);
+    const author = document.createElement("footer");
+    author.textContent = i18n ? i18n.t(quote.author) : quote.author;
+    sizer.append(text, author);
+    quoteStage.appendChild(sizer);
+  });
+}
+
+// Étoiles : les 5 cases vides se remplissent une à une à chaque nouveau témoignage.
+function fillStars() {
+  if (!quoteStars) return;
+  quoteStars.classList.add("is-reset");
+  quoteStars.classList.remove("is-filled");
+  void quoteStars.offsetWidth;
+  quoteStars.classList.remove("is-reset");
+  requestAnimationFrame(() => quoteStars.classList.add("is-filled"));
+}
+
 function typeQuote(quote, onDone) {
   clearInterval(typingTimer);
-  // Version anglaise : texte traduit et guillemets anglais
   const i18n = window.siteI18n;
-  const english = i18n?.lang() === "en";
-  const full = english ? `“${i18n.t(quote.text)}”` : `« ${quote.text} »`;
+  const full = quoteFull(quote);
+  fillStars();
   quoteText.classList.remove("is-selecting");
   quoteAuthor.textContent = "";
   quoteAuthor.style.opacity = "0";
@@ -60,7 +106,7 @@ function typeQuote(quote, onDone) {
       quoteAuthor.style.opacity = "1";
       onDone();
     }
-  }, 38);
+  }, 18);
 }
 
 // Frappe, pause de 7 s, sélection du texte, effacement d'un coup, puis témoignage suivant.
@@ -77,6 +123,7 @@ function playQuote(index) {
         quoteText.textContent = "";
         quoteAuthor.textContent = "";
         quoteAuthor.style.opacity = "0";
+        quoteStars?.classList.remove("is-filled");
         cycleTimer = setTimeout(() => playQuote((index + 1) % quotes.length), 450);
       }, reducedMotion.matches ? 0 : SELECT_MS);
     }, HOLD_MS);
