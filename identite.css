@@ -354,7 +354,7 @@ html[data-theme="light"] .iv-tee-free img { filter: drop-shadow(0 22px 32px rgba
 /* 06 · L'approche : portrait à droite du texte (comme l'« à propos » de la page Sites internet).
    Taille limitée pour ne pas agrandir la photo au-delà de sa définition. */
 .iv-portrait { width: min(100%, 440px); min-height: 0; aspect-ratio: 3 / 4; justify-self: center; }
-.iv-portrait img { object-position: 40% 35%; }
+.iv-portrait img { object-position: center top; }
 @media (max-width: 1100px) { .iv-portrait { width: min(100%, 380px); justify-self: start; } }
 
 /* 04 · La méthode : zoom doux au survol des illustrations, comme les photos des étapes de la page réseaux */
