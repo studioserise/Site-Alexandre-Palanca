@@ -582,3 +582,7 @@ html[data-theme="light"] .home-offer-copy > p { color: #494740; }
 .studio-approach--text .studio-approach-copy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(38px, 8vw, 120px); }
 .studio-approach--text .studio-approach-copy > .studio-eyebrow, .studio-approach--text .studio-approach-copy > h2 { grid-column: 1 / -1; }
 }
+
+/* Paragraphes du site en justifié (césure française pour éviter les grands blancs).
+   Spécificité nulle : tout texte explicitement centré ou aligné garde son alignement. */
+:where(main) :where(p):not(:where(.hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }

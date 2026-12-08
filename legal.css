@@ -92,3 +92,7 @@ body {
   .legal-main p,
   .legal-main li { font-size: 0.93rem; }
 }
+
+/* Paragraphes du site en justifié (césure française pour éviter les grands blancs).
+   Spécificité nulle : tout texte explicitement centré ou aligné garde son alignement. */
+:where(main) :where(p):not(:where(.hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
