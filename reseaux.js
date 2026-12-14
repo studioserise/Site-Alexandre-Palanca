@@ -6,24 +6,8 @@
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   root.classList.add("rs-js");
 
-  // Apparition progressive des blocs
-  var revealables = document.querySelectorAll("[data-rs-reveal]");
-  if (reduced || !("IntersectionObserver" in window)) {
-    revealables.forEach(function (el) { el.classList.add("is-in"); });
-  } else {
-    var revealer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var el = entry.target;
-        // Petits décalages pour les éléments voisins (effet de cascade)
-        var siblings = Array.prototype.indexOf.call(el.parentElement.children, el);
-        el.style.transitionDelay = Math.min(siblings, 4) * 90 + "ms";
-        el.classList.add("is-in");
-        revealer.unobserve(el);
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-    revealables.forEach(function (el) { revealer.observe(el); });
-  }
+  // Blocs affichés tout de suite (plus d'apparition au défilement ; seuls les portraits « à propos » en ont une, dans redesign.js)
+  document.querySelectorAll("[data-rs-reveal]").forEach(function (el) { el.classList.add("is-in"); });
 
   // Vidéos : lecture quand elles sont visibles, pause sinon (économise batterie et données)
   var videos = document.querySelectorAll("[data-rs-video]");
