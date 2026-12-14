@@ -280,6 +280,7 @@
     "Alex · Photographe & vidéaste": "Alex · Photographer & videographer",
     "Derrière l'objectif.": "Behind the lens.",
     "Je suis Alexandre": "I’m Alexandre",
+    "Je suis Elisa": "I’m Elisa",
     "Photographe et vidéaste indépendant, j'accompagne les particuliers et les professionnels dans leurs projets visuels.":
       "An independent photographer and videographer, I support individuals and businesses with their visual projects.",
     "J'aime observer, découvrir et comprendre ce qui m'entoure. La photographie et la vidéo me permettent d'explorer des univers différents, de rencontrer des personnes et de les mettre en lumière.":

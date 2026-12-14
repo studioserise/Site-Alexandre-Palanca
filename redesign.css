@@ -585,7 +585,7 @@ html[data-theme="light"] .home-offer-copy > p { color: #494740; }
 
 /* Paragraphes du site en justifié, sans aucun mot coupé sur deux lignes.
    Spécificité nulle : tout texte explicitement centré ou aligné garde son alignement. */
-:where(main) :where(p):not(:where(.hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; }
+:where(main) :where(p):not(:where(.studio-eyebrow, .hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; }
 
 /* Témoignages : note en étoiles au-dessus du texte */
 .studio-quote-stars { margin: 0 0 14px; font-size: 1.15rem; line-height: 1; }
@@ -622,4 +622,92 @@ html[data-theme="light"] .home-offer-copy > p { color: #494740; }
 }
 @media (prefers-reduced-motion: reduce) {
 .studio-testimonials .studio-people .studio-person { transition: none; }
+}
+
+/* Téléphone / écran étroit : la photo de nous deux passe sous le texte « À propos » */
+@media (max-width: 900px) {
+.studio-about .studio-about-photo { order: 1; }
+}
+
+/* Téléphone : texte aligné à gauche (le justifié sur une colonne étroite crée de grands blancs entre les mots) */
+@media (max-width: 640px) {
+:where(main) :where(p):not(:where(.studio-eyebrow, .hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: left; }
+}
+
+/* Téléphone : mise en page épurée et cohérente (l'essentiel reste complet sur ordinateur)
+   - les visuels d'introduction de Contenus réseaux et d'Identité visuelle sont retirés : les mêmes images arrivent juste après ;
+   - les boutons « Demander un devis » placés juste au-dessus du bloc « Parlons de votre projet » sont retirés (doublon). */
+@media (max-width: 640px) {
+.rs-hero-visual, .iv-hero-visual { display: none !important; }
+.rs-process-button, #drone-photo-video .drone-cta { display: none !important; }
+}
+/* Bloc « Parlons de votre projet » : interligne aéré comme le reste du texte */
+.redesign-contact-layout > p:not(.studio-eyebrow) { line-height: 1.7; }
+
+/* ===== Apparition des images au défilement (posée par redesign.js) ===== */
+/* Images : glissé de bas en haut */
+[data-img-reveal] { opacity: 0; translate: 0 72px; }
+[data-img-reveal="in"] { opacity: 1; translate: 0 0; transition: opacity 900ms cubic-bezier(.22, .61, .36, 1) var(--img-delay, 0ms), translate 1200ms cubic-bezier(.16, 1, .3, 1) var(--img-delay, 0ms); }
+[data-reel-reveal] .photo-reel-tile { opacity: 0; translate: 0 72px; }
+[data-reel-reveal="in"] .photo-reel-tile { opacity: 1; translate: 0 0; transition: opacity 800ms cubic-bezier(.22, .61, .36, 1) var(--tile-delay, 0ms), translate 1100ms cubic-bezier(.16, 1, .3, 1) var(--tile-delay, 0ms); }
+
+/* Portraits « à propos » : mise au point (flou → net) avec cadre de visée et croix au centre */
+[data-focus-reveal] > img { opacity: 0; }
+[data-focus-reveal="in"] > img { animation: focus-pull 1.9s cubic-bezier(.3, .6, .3, 1) both; }
+@keyframes focus-pull {
+  0% { opacity: 0; filter: blur(22px) brightness(1.12); scale: 1.09; }
+  16% { opacity: 1; }
+  44% { filter: blur(3px) brightness(1.04); scale: 1.025; }
+  58% { filter: blur(8px) brightness(1.04); scale: 1.035; }
+  78%, 100% { opacity: 1; filter: blur(0) brightness(1); scale: 1; }
+}
+.focus-frame { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.focus-frame-box,
+.focus-frame-cross { position: absolute; left: 50%; top: 40%; translate: -50% -50%; opacity: 0; filter: drop-shadow(0 0 2px rgba(0, 0, 0, .5)); }
+.focus-frame-box {
+  --c: rgba(255, 255, 255, .95); --l: clamp(14px, 2vw, 24px); --t: 2px;
+  width: min(46%, 280px); aspect-ratio: 4 / 3;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) left top / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) right top / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--t) var(--l);
+  background-repeat: no-repeat;
+}
+.focus-frame-cross {
+  --c: rgba(255, 255, 255, .95);
+  width: 22px; height: 22px;
+  background:
+    linear-gradient(var(--c), var(--c)) center / 100% 1.5px,
+    linear-gradient(var(--c), var(--c)) center / 1.5px 100%;
+  background-repeat: no-repeat;
+}
+[data-focus-reveal="in"] .focus-frame-box { animation: focus-box 2.4s cubic-bezier(.3, .6, .3, 1) both; }
+[data-focus-reveal="in"] .focus-frame-cross { animation: focus-cross 2.4s ease both; }
+/* Le cadre se resserre, cherche le point (petit aller-retour), clignote une fois net, puis s'efface */
+@keyframes focus-box {
+  0% { opacity: 0; scale: 1.7; }
+  12% { opacity: 1; }
+  40% { scale: .95; }
+  54% { scale: 1.05; }
+  66% { opacity: 1; scale: 1; }
+  70% { opacity: .2; }
+  74% { opacity: 1; }
+  78% { opacity: .2; }
+  82%, 88% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1; }
+}
+@keyframes focus-cross {
+  0% { opacity: 0; scale: .4; rotate: 45deg; }
+  14% { opacity: 1; }
+  42%, 88% { opacity: 1; scale: 1; rotate: 0deg; }
+  100% { opacity: 0; scale: 1; rotate: 0deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-img-reveal], [data-reel-reveal] .photo-reel-tile, [data-focus-reveal] > img { opacity: 1; translate: none; animation: none; }
+  .focus-frame { display: none; }
 }

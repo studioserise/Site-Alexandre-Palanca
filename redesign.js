@@ -596,21 +596,93 @@ if (window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-
   });
 }
 
-// Apparitions douces au défilement (translate/opacity, sans toucher au transform des effets existants).
+// Apparitions au défilement (translate/opacity/scale, sans toucher au transform des effets existants) :
+// - textes et blocs : léger glissé vers le haut ;
+// - images : glissé de bas en haut plus marqué, même si elles sont déjà à l'écran au chargement ;
+// - portraits « à propos » : mise au point façon appareil photo (flou → net, cadre et croix au centre).
 (() => {
   if (!("IntersectionObserver" in window)) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+  const skip = "[data-drone-section], .intro-sequence, [data-rs-reveal]";
+  const focusSel = ".studio-about-photo, .studio-approach-photo";
+  const imageSel = ".home-offer-card, .photo-hero-flip, [data-carousel-images], [data-iv-compo], .rs-mock-stage, .studio-trust-window";
+  const reelSel = "[data-photo-reel]";
+  const anyImage = `${focusSel}, ${imageSel}, ${reelSel}`;
+
+  const watch = (el, reveal, options = { threshold: 0.18, rootMargin: "0px 0px -8% 0px" }) => {
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      reveal();
+    }, options);
+    io.observe(el);
+  };
+
+  // Portraits : mise au point
+  document.querySelectorAll(focusSel).forEach((figure) => {
+    if (figure.closest(skip) || !figure.querySelector("img")) return;
+    const frame = document.createElement("span");
+    frame.className = "focus-frame";
+    frame.setAttribute("aria-hidden", "true");
+    frame.innerHTML = '<span class="focus-frame-box"></span><span class="focus-frame-cross"></span>';
+    figure.append(frame);
+    figure.dataset.focusReveal = "";
+    watch(figure, () => {
+      figure.dataset.focusReveal = "in";
+      setTimeout(() => {
+        frame.remove();
+        delete figure.dataset.focusReveal;
+      }, 2600);
+    }, { threshold: 0.35 });
+  });
+
+  // Images : glissé de bas en haut
+  document.querySelectorAll(imageSel).forEach((el) => {
+    if (el.closest(skip)) return;
+    el.dataset.imgReveal = "";
+    watch(el, () => {
+      el.dataset.imgReveal = "in";
+      setTimeout(() => { delete el.dataset.imgReveal; el.style.removeProperty("--img-delay"); }, 1500);
+    });
+  });
+  // Une image par case de section voisine (offres de l'accueil, deux grandes images photo/vidéo) : petit décalage
+  document.querySelectorAll(".home-offers .home-offer-card").forEach((el, i) => el.style.setProperty("--img-delay", `${(i % 2) * 90}ms`));
+
+  // Galeries défilantes : les cases montent l'une après l'autre, de gauche à droite
+  // (les copies créées pour la boucle suivent la même règle CSS).
+  document.querySelectorAll(reelSel).forEach((reel) => {
+    if (reel.closest(skip)) return;
+    reel.dataset.reelReveal = "";
+    watch(reel, () => {
+      const box = reel.getBoundingClientRect();
+      reel.querySelectorAll(".photo-reel-tile").forEach((tile) => {
+        const x = (tile.getBoundingClientRect().left - box.left) / Math.max(box.width, 1);
+        tile.style.setProperty("--tile-delay", `${Math.round(Math.min(Math.max(x, 0), 1.2) * 520)}ms`);
+      });
+      reel.dataset.reelReveal = "in";
+      setTimeout(() => {
+        delete reel.dataset.reelReveal;
+        reel.querySelectorAll(".photo-reel-tile").forEach((tile) => tile.style.removeProperty("--tile-delay"));
+      }, 1900);
+    }, { threshold: 0.15 });
+  });
+
+  // Textes et autres blocs
   const containers = [
     ".redesign-hero", ".redesign-section", ".studio-about", ".studio-services",
     ".studio-approach", ".studio-testimonials", ".redesign-development"
   ].join(",");
   const groups = ".flip-card-grid, .studio-service-grid";
   const targets = [];
+  // Bloc qui ne contient que des images déjà animées : on ne l'anime pas une deuxième fois.
+  const onlyImages = (el) => el.matches(anyImage) || (el.querySelector(anyImage) &&
+    ![...el.querySelectorAll("h1, h2, h3, p, a.studio-button")].some((t) => !t.closest(anyImage)));
 
   document.querySelectorAll(containers).forEach((section) => {
-    if (section.closest("[data-drone-section], .intro-sequence")) return;
+    if (section.closest(skip)) return;
     Array.from(section.children).forEach((child) => {
+      if (onlyImages(child)) return;
       if (child.matches(groups)) {
         Array.from(child.children).forEach((card, i) => targets.push([card, i * 110]));
       } else {
@@ -618,7 +690,6 @@ if (window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-
       }
     });
   });
-  if (!targets.length) return;
 
   const footer = document.querySelector(".site-footer-inner");
   if (footer) targets.push([footer, 0]);
@@ -635,7 +706,7 @@ if (window.matchMedia("(hover: hover)").matches && !window.matchMedia("(prefers-
 
   targets.forEach(([el, delay]) => {
     const r = el.getBoundingClientRect();
-    if (r.top < innerHeight * 0.9 && r.bottom > 0) return; // déjà visible au chargement
+    if (r.top < innerHeight * 0.9 && r.bottom > 0) return; // texte déjà visible au chargement
     el.dataset.rvDelay = delay;
     el.style.setProperty("--rv-delay", `${delay}ms`);
     el.classList.add("rv");

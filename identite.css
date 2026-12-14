@@ -440,3 +440,9 @@ html[data-theme="light"] .iv-fv--event .iv-fv-poster { box-shadow: 0 16px 34px r
 .iv-project { align-content: center; }
 /* 04 · t-shirts remontés : ils ne passent jamais sur le texte (ombre et flottement compris) */
 .iv-fv--tee img { top: 40%; max-height: 84%; }
+
+/* Portfolio, écran étroit / téléphone : le texte du projet commence toujours au même niveau sous les visuels
+   (il n'est plus centré dans la hauteur réservée au texte le plus long) */
+@media (max-width: 900px) {
+  .iv-portfolio .iv-project { align-self: start; align-content: start; }
+}

@@ -95,4 +95,9 @@ body {
 
 /* Paragraphes du site en justifié, sans aucun mot coupé sur deux lignes.
    Spécificité nulle : tout texte explicitement centré ou aligné garde son alignement. */
-:where(main) :where(p):not(:where(.hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; }
+:where(main) :where(p):not(:where(.studio-eyebrow, .hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: justify; hyphens: manual; -webkit-hyphens: manual; }
+
+/* Téléphone : texte aligné à gauche (le justifié sur une colonne étroite crée de grands blancs entre les mots) */
+@media (max-width: 640px) {
+:where(main) :where(p):not(:where(.studio-eyebrow, .hero-introduction *, .rs-cta *, .rs-format *, .redesign-development *)) { text-align: left; }
+}

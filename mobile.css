@@ -14,9 +14,7 @@
 
 /* Formules : cartes un peu plus petites, placées en quinconce (gauche, droite, gauche) */
 .flip-card-grid { grid-template-columns: 1fr; row-gap: 18px; }
-.flip-card-grid > .flip-card { width: 84%; }
-.flip-card-grid > .flip-card:nth-child(odd) { justify-self: start; }
-.flip-card-grid > .flip-card:nth-child(even) { justify-self: end; }
+.flip-card-grid > .flip-card { width: 100%; } /* cartes des formules sur toute la largeur, alignées avec le reste de la page */
 .flip-card-grid .flip-card-face { padding: 20px 20px 18px; }
 .flip-card-grid .flip-card-face h3 { font-size: 1.25rem; }
 .flip-card-grid .flip-card-face p,
