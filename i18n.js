@@ -164,6 +164,8 @@
     "02 · Signature": "02 · Signature",
     "03 · Sur mesure": "03 · Tailor-made",
     "03 · sur mesure": "03 · Tailor-made",
+    "Essentiel": "Essential",
+    "Sur mesure": "Tailor-made",
     "L'instant": "The moment",
     "Une séance photo pour réaliser une sélection d'images naturelles et soignées.": "A photo session for a selection of natural, polished images.",
     "Durée : environ 1 h": "Duration: about 1 hour",
