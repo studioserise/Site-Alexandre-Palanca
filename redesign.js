@@ -9,7 +9,7 @@ const quotes = [
   },
   {
     text: "Talentueux mais surtout très à l’écoute et très appliqué dans son taff ✨ que demander de plus !!",
-    author: "Margane Layzelle"
+    author: "Morgane Layzelle"
   }
 ];
 
